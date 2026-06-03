@@ -1,7 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Carousel from '../components/Carousel';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+import { defaultPricingData } from '../data/defaultData';
+import CTA from '../components/CTA';
 
 const Pricing = () => {
+  const [pricingData] = useLocalStorage('studio_pricing', defaultPricingData);
+
   return (
     <div className="animate-fade-in section">
       <div className="container">
@@ -12,9 +18,9 @@ const Pricing = () => {
 
         <div className="card" style={{ marginBottom: '3rem' }}>
           <h2 style={{ color: 'var(--accent-color)', marginBottom: '1rem' }}>基本料金</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-            <span style={{ fontSize: '2rem', fontWeight: 'bold' }}>¥6,600</span>
-            <span style={{ color: 'var(--text-secondary)' }}>/ 1時間あたり (税込)</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '2rem', fontWeight: 'bold' }}>¥{pricingData.basePrice.toLocaleString()}（税込）</span>
+            <span style={{ color: 'var(--text-secondary)' }}>/ 1時間あたり</span>
           </div>
           <p style={{ color: 'var(--text-secondary)' }}>
             <strong>特典:</strong> 駐車1台無料・最寄り駅まで送迎可能（要予約）
@@ -33,26 +39,13 @@ const Pricing = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td style={{ fontWeight: 'bold' }}>4時間パック</td>
-                <td>¥24,200</td>
-                <td>シンガー・ナレーション・歌録りなど短時間収録向け</td>
-              </tr>
-              <tr>
-                <td style={{ fontWeight: 'bold' }}>6時間パック</td>
-                <td>¥36,300</td>
-                <td>バンド録音や複数曲の歌録りに最適</td>
-              </tr>
-              <tr>
-                <td style={{ fontWeight: 'bold' }}>8時間パック</td>
-                <td>¥46,200</td>
-                <td>本格的な1日収録・集中作業におすすめ</td>
-              </tr>
-              <tr>
-                <td style={{ fontWeight: 'bold' }}>ロックアウト(最大11時間)</td>
-                <td>¥55,800</td>
-                <td>機材セッティングから仕上げまでを1日で行う長時間利用向け</td>
-              </tr>
+              {pricingData.packs.map((pack, index) => (
+                <tr key={index}>
+                  <td style={{ fontWeight: 'bold' }}>{pack.name}</td>
+                  <td>¥{pack.price.toLocaleString()}（税込）</td>
+                  <td>{pack.desc}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -94,8 +87,8 @@ const Pricing = () => {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-          <div className="card">
+        <Carousel>
+          <div className="card" style={{ position: 'relative', borderTop: '4px solid var(--accent-color)' }}>
             <h3 style={{ marginBottom: '1rem' }}>法人利用について</h3>
             <p style={{ color: 'var(--text-secondary)' }}>
               法人・商用案件でのご利用は、収録内容・規模・用途に応じて別途お見積もりいたします。お気軽にお問い合わせください。
@@ -108,12 +101,13 @@ const Pricing = () => {
               <li>振込の場合は事前にご相談ください</li>
             </ul>
           </div>
-        </div>
+        </Carousel>
 
         <div style={{ textAlign: 'center', marginTop: '4rem' }}>
           <Link to="/booking" className="btn btn-primary">予約・お問い合わせへ</Link>
         </div>
       </div>
+      <CTA />
     </div>
   );
 };
